@@ -1,0 +1,32 @@
+name: Build ESP8266 firmware
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Install Arduino CLI
+        uses: arduino/setup-arduino-cli@v2
+      - name: Configure Arduino CLI
+        run: arduino-cli config init
+      - name: Install ESP8266 platform
+        run: |
+          arduino-cli core update-index
+          arduino-cli core install esp8266:esp8266@3.1.2
+      - name: Install libraries
+        run: arduino-cli lib install "FastLED@3.9.4"
+      - name: Compile NodeMCU
+        run: |
+          arduino-cli compile --fqbn esp8266:esp8266:nodemcuv2 --warnings all --output-dir build BuddhaHalo_Premium
+      - name: Upload firmware binary
+        uses: actions/upload-artifact@v4
+        with:
+          name: Premium-Halo-ESP8266-firmware
+          path: build/*.bin
+          if-no-files-found: error
